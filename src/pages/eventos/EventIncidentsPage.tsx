@@ -6,6 +6,7 @@ import {
   ExternalLink, ShieldCheck, AlertCircle, Filter
 } from 'lucide-react'
 import type { EventItem } from '../../data/events'
+import { createEventIncident } from '../../services/api'
 import './event-incidents.css'
 
 interface Props {
@@ -52,6 +53,7 @@ export default function EventIncidentsPage({ event, onNavigate, notify, initialC
   const [severityFilter, setSeverityFilter] = useState('TODAS')
   const [searchQuery, setSearchQuery] = useState('')
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+  const [creatingIncident, setCreatingIncident] = useState(false)
 
   // Drawer comment state
   const [commentText, setCommentText] = useState('')
@@ -317,53 +319,41 @@ export default function EventIncidentsPage({ event, onNavigate, notify, initialC
       notify('Informe o título do incidente.')
       return
     }
+    if (creatingIncident) return
+    setCreatingIncident(true)
     try {
-      const token = typeof window !== 'undefined'
-        ? sessionStorage.getItem('disk_token:server') || localStorage.getItem('disk_token:server') || sessionStorage.getItem('disk_token') || localStorage.getItem('disk_token') || ''
-        : ''
-      const res = await fetch(`/api/events/${event.id}/incidents`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify(newForm)
+      const created: Incident = await createEventIncident(event.id, {
+        ...newForm,
+        title: newForm.title.trim(),
+        description: newForm.description.trim() || undefined,
+        gate: newForm.gate || undefined,
+        device: newForm.device || undefined,
+        ticketCode: newForm.ticketCode || undefined,
+        orderCode: newForm.orderCode || undefined,
+        customerName: newForm.customerName || undefined
       })
-      if (res.ok) {
-        const created = await res.json()
-        setIncidents(prev => [created, ...prev])
-        notify(`Incidente #${created.code} registrado com sucesso!`)
-      } else {
-        throw new Error('Falha no cadastro.')
-      }
-    } catch {
-      const fallbackCode = `INC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`
-      const mockCreated: Incident = {
-        id: Date.now(),
-        code: fallbackCode,
-        title: newForm.title,
-        category: newForm.category,
-        severity: newForm.severity,
-        status: 'open',
-        source: newForm.source,
-        description: newForm.description,
-        openedBy: 'Você (Operador)',
-        openedAt: new Date().toISOString()
-      }
-      setIncidents(prev => [mockCreated, ...prev])
-      notify(`Incidente #${fallbackCode} registrado com sucesso!`)
-    } finally {
-      setIsCreateModalOpen(false)
-      setNewForm({
-        title: '',
-        category: 'Acesso / Portaria',
-        severity: 'warning',
-        source: 'Live Operations',
-        gate: '',
-        device: '',
-        ticketCode: '',
-        orderCode: '',
-        customerName: '',
-        description: ''
-      })
+      setIncidents(prev => [created, ...prev])
+      notify(`Incidente #${created.code} registrado com sucesso!`)
+    } catch (err) {
+      // Não simula sucesso: o modal continua aberto com os dados para nova tentativa.
+      notify(`Não foi possível registrar o incidente: ${err instanceof Error ? err.message : 'erro na API'}. Tente novamente.`)
+      setCreatingIncident(false)
+      return
     }
+    setCreatingIncident(false)
+    setIsCreateModalOpen(false)
+    setNewForm({
+      title: '',
+      category: 'Acesso / Portaria',
+      severity: 'warning',
+      source: 'Live Operations',
+      gate: '',
+      device: '',
+      ticketCode: '',
+      orderCode: '',
+      customerName: '',
+      description: ''
+    })
   }
 
   // Filter list
@@ -960,8 +950,10 @@ export default function EventIncidentsPage({ event, onNavigate, notify, initialC
                   type="submit"
                   className="eic-btn primary"
                   data-testid="btn-submit-incident"
+                  disabled={creatingIncident}
+                  aria-busy={creatingIncident}
                 >
-                  Registrar Incidente
+                  {creatingIncident ? 'Registrando…' : 'Registrar Incidente'}
                 </button>
               </div>
             </form>

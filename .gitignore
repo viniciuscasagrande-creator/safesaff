@@ -24,3 +24,6 @@ archive/backups/
 archive/atualizacoes-fases/
 
 
+
+# Credenciais de QA geradas localmente
+.qa-credentials.local.json

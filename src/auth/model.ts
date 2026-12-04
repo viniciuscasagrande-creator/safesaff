@@ -11,13 +11,13 @@ export const producers:Producer[] = [
 ]
 
 export const seedUsers:AppUser[] = [
-  {id:1,name:'Administrador Master',email:'admin@diskingressos.com.br',password:'Admin@123',role:'admin-master',producerId:null,status:'ativo',lastLogin:'26/08/2026 17:44'},
-  {id:2,name:'Vinicius Casagrande',email:'vinicius@diskingressos.com.br',password:'Produtor@123',role:'producer-admin',producerId:1,status:'ativo',lastLogin:'26/08/2026 16:52'},
-  {id:3,name:'Financeiro FEP',email:'financeiro@fep.com.br',password:'Financeiro@123',role:'producer-finance',producerId:2,status:'ativo',lastLogin:'25/08/2026 09:12'},
-  {id:4,name:'Marketing Disk',email:'marketing@diskingressos.com.br',password:'Marketing@123',role:'producer-marketing',producerId:1,status:'ativo'},
-  {id:5,name:'Operação Disk',email:'operacao@diskingressos.com.br',password:'Operacao@123',role:'producer-operation',producerId:1,status:'ativo'},
-  {id:6,name:'Consulta Disk',email:'consulta@diskingressos.com.br',password:'Consulta@123',role:'viewer',producerId:1,status:'ativo'},
-  {id:7,name:'Equipe Comercial',email:'comercial@diskingressos.com.br',password:'Comercial@123',role:'commercial',producerId:null,status:'ativo'},
+  {id:1,name:'Administrador Master',email:'admin@diskingressos.com.br',role:'admin-master',producerId:null,status:'ativo',lastLogin:'26/08/2026 17:44'},
+  {id:2,name:'Vinicius Casagrande',email:'vinicius@diskingressos.com.br',role:'producer-admin',producerId:1,status:'ativo',lastLogin:'26/08/2026 16:52'},
+  {id:3,name:'Financeiro FEP',email:'financeiro@fep.com.br',role:'producer-finance',producerId:2,status:'ativo',lastLogin:'25/08/2026 09:12'},
+  {id:4,name:'Marketing Disk',email:'marketing@diskingressos.com.br',role:'producer-marketing',producerId:1,status:'ativo'},
+  {id:5,name:'Operação Disk',email:'operacao@diskingressos.com.br',role:'producer-operation',producerId:1,status:'ativo'},
+  {id:6,name:'Consulta Disk',email:'consulta@diskingressos.com.br',role:'viewer',producerId:1,status:'ativo'},
+  {id:7,name:'Equipe Comercial',email:'comercial@diskingressos.com.br',role:'commercial',producerId:null,status:'ativo'},
 ]
 
 export const roleLabel:Record<Role,string> = {

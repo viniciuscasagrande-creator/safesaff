@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { prisma } from '../prisma.js'
 import { signToken } from '../auth.js'
 import { audit } from '../audit.js'
+import { demoAccountsEnabled } from '../runtime-env.js'
 import { requireAuth, type AuthRequest } from '../middleware/auth.js'
 
 export const authRouter = Router()
@@ -19,6 +20,8 @@ const DEMO_ACCOUNTS: Record<string, { name: string; role: string; pass: string; 
 }
 
 async function ensureDemoUserIfMatched(email: string, password: string) {
+  // Nunca em produção: senhas fixas são públicas (repositório e seed).
+  if (!demoAccountsEnabled()) return null
   const spec = DEMO_ACCOUNTS[email]
   if (!spec || spec.pass !== password) return null
   let producerId: number | null = null

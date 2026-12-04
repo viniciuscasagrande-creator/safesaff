@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gates:
+    name: Gates, typecheck, build e segurança
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Prisma client (schema de produção)
+        run: npm run db:generate:prod
+
+      # Gates obrigatórios do AGENTS.md
+      - name: Contratos de tema/contraste e SAC
+        run: node --test tests/ui-theme-contrast-contract.test.mjs tests/sac-kpis.test.mjs tests/sac/sac-chat-contract.test.mjs
+      - name: Módulos protegidos
+        run: npm run verify:protected-modules
+      - name: Imports lucide
+        run: npm run check:lucide
+      - name: Finance release
+        run: node scripts/verify-finance-release.mjs
+      - name: Contratos de API do Event OS
+        run: node scripts/verify-event-os-api-contracts.mjs
+
+      - name: Typecheck (frontend)
+        run: npx tsc --noEmit
+      - name: Typecheck (servidor)
+        run: npx tsc -p tsconfig.server.json --noEmit
+
+      - name: Build de produção
+        run: npx vite build
+        env:
+          NODE_ENV: production
+
+      - name: Bundle sem credenciais ou segredos padrão
+        run: |
+          if grep -rEl --include='*.js' '(Admin|Produtor|Financeiro|Marketing|Operacao|Consulta|Comercial)@123|dev-secret-change-me|demo-access' dist/assets; then
+            echo "::error::Credenciais de demonstração ou segredo padrão encontrados no bundle público."
+            exit 1
+          fi
+
+      - name: Vulnerabilidades (produção, high+)
+        run: npm audit --omit=dev --audit-level=high

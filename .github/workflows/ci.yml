@@ -38,8 +38,6 @@ jobs:
         run: npm run verify:protected-modules
       - name: Imports lucide
         run: npm run check:lucide
-      - name: Finance release
-        run: node scripts/verify-finance-release.mjs
       - name: Contratos de API do Event OS
         run: node scripts/verify-event-os-api-contracts.mjs
 
@@ -52,6 +50,10 @@ jobs:
         run: npx vite build
         env:
           NODE_ENV: production
+
+      # Depende do dist/ gerado acima
+      - name: Finance release
+        run: node scripts/verify-finance-release.mjs
 
       - name: Bundle sem credenciais ou segredos padrão
         run: |

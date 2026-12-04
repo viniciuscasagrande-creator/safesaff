@@ -1683,6 +1683,23 @@ export const getEventLiveOpsOverview = getEventLiveOperations
 export const getEventIncidents = (eventId: number) =>
   request<any>(`/events/${eventId}/incidents`)
 
+export type CreateEventIncidentInput = {
+  title: string
+  category?: string
+  severity?: 'critical' | 'warning' | 'info'
+  description?: string
+  source?: string
+  gate?: string
+  device?: string
+  ticketCode?: string
+  orderCode?: string
+  customerName?: string
+  assignedTo?: string
+}
+
+export const createEventIncident = (eventId: number, body: CreateEventIncidentInput) =>
+  request<any>(`/events/${eventId}/incidents`, { method: 'POST', body: JSON.stringify(body) })
+
 export const getEventDayCommand = (eventId: number) =>
   request<any>(`/events/${eventId}/event-day-command`)
 export const getEventDayCommandOverview = getEventDayCommand

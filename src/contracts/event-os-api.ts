@@ -154,7 +154,7 @@ export const EVENT_OS_API_CONTRACTS: ApiContract[] = [
     id: 'day-command-overview',
     module: 'event-day-command',
     method: 'GET',
-    path: '/api/events/:id/day-command/overview',
+    path: '/api/events/:id/event-day-command',
     frontendFunction: 'getEventDayCommandOverview',
     backendHandler: 'server/src/routes/events.ts',
     requiresEventId: true,

@@ -3,7 +3,9 @@ import fs from 'node:fs'
 export function auditApiContracts() {
   const apiFile = 'src/services/api.ts'
   const eventsBackendFile = 'server/src/routes/events.ts'
-  const refundsBackendFile = 'server/src/routes/refunds.ts'
+  const refundsBackendFile = fs.existsSync('server/src/routes/refunds.ts')
+    ? 'server/src/routes/refunds.ts'
+    : 'server/src/routes/financeDisputes.ts'
 
   const apiContent = fs.readFileSync(apiFile, 'utf8')
   const eventsBackend = fs.existsSync(eventsBackendFile) ? fs.readFileSync(eventsBackendFile, 'utf8') : ''
@@ -34,7 +36,7 @@ export function auditApiContracts() {
     },
     {
       id: 'liveops-overview',
-      path: '/events/:id/live-ops/overview',
+      path: '/events/:id/live-operations',
       method: 'GET',
       frontendFunc: 'getEventLiveOpsOverview',
       category: 'live-operations'
@@ -55,7 +57,7 @@ export function auditApiContracts() {
     },
     {
       id: 'day-command-overview',
-      path: '/events/:id/day-command/overview',
+      path: '/events/:id/event-day-command',
       method: 'GET',
       frontendFunc: 'getEventDayCommandOverview',
       category: 'event-day-command'
@@ -153,7 +155,7 @@ export function auditApiContracts() {
     }
 
     // 3. Tenant check in backend
-    if (targetBackend.includes('producerId !== req.auth!.producerId') || targetBackend.includes('ownsProducer') || targetBackend.includes('producerId: req.auth!.producerId')) {
+    if (targetBackend.includes('producerId !== req.auth!.producerId') || targetBackend.includes('ownsProducer') || targetBackend.includes('producerId: req.auth!.producerId') || targetBackend.includes('requestedProducerId(req)')) {
       item.tenantSecurity = 'TENANT_VALIDATED'
     } else {
       item.tenantSecurity = 'UNPROTECTED'
